@@ -42,9 +42,9 @@ export function useToil() {
 			users[index].metrics = { totalNegativeLogs: 0, totalPositiveLogs: 0 };
 		}
 
-		users[index].metrics[
-			amount < 0 ? "totalNegativeLogs" : "totalPositiveLogs"
-		]++;
+		const key = amount < 0 ? "totalNegativeLogs" : "totalPositiveLogs";
+
+		users[index].metrics[key] += Math.abs(amount);
 
 		// update the state with a new copy of the users array to trigger a re-render
 		setUsers([...users]);

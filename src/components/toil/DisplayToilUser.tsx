@@ -191,10 +191,10 @@ export default function DisplayToilUser(props: {
 						</div>
 						<div className="mt-1 text-[10px] flex justify-between">
 							<p className="text-emerald-900">
-								Extras: {props.user.metrics.totalPositiveLogs}
+								{props.user.metrics.totalPositiveLogs}
 							</p>
 							<p className="text-red-900">
-								Atrasos/Faltas: {props.user.metrics.totalNegativeLogs}
+								{props.user.metrics.totalNegativeLogs}
 							</p>
 						</div>
 					</div>
