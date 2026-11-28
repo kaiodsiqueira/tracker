@@ -2,19 +2,29 @@ import { Printer, ReceiptText } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useReactToPrint } from "react-to-print";
 import { createToken } from "@/lib/crypto";
-import { displayPrettyDate, getPersistentStorage } from "@/lib/utility";
+import {
+	displayPrettyDate,
+	getPersistentStorage,
+	setPersistentStorage,
+} from "@/lib/utility";
 import Button from "../Button";
 import { SimpleCheckbox } from "../Common";
 import { LogoSimple, Whatsapp } from "../Icons";
 import { Title } from "../StaticComponents";
 
 export default function PrintableAnnotationsSection() {
-	const [message, setMessage] = useState("");
+	const [message, setMessage] = useState(
+		getPersistentStorage("last-typed-annotation-message") || "",
+	);
 
 	const [token, setToken] = useState("");
 	const [showToken, setShowToken] = useState(false);
 
 	const receiptRef = useRef(null);
+
+	useEffect(() => {
+		setPersistentStorage("last-typed-annotation-message", message);
+	}, [message]);
 
 	useEffect(() => {
 		if (!showToken) return;

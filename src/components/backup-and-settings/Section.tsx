@@ -16,6 +16,7 @@ const scopes = [
 	"history-card-simulated-values",
 	"history-rent-simulated-values",
 	"crypto-password",
+	"last-typed-annotation-message",
 ];
 
 function isDirPickSupported() {
