@@ -1,5 +1,5 @@
 import { Calculator, Info } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useDebounce, useValuesHistory } from "@/hooks";
 import { MaskBRL, UnmaskBRL } from "@/lib/masks";
@@ -13,9 +13,11 @@ const FIXED_DOWN_PAYMENT = 150;
 
 const INSTALLMENTS = [
 	{ installments: 2, interestMultiplier: 1 },
+	{ installments: 3, interestMultiplier: 1 },
 	{ installments: 4, interestMultiplier: 1 },
 	{ installments: 5, interestMultiplier: 1 },
 	{ installments: 6, interestMultiplier: 1.2 },
+	{ installments: 7, interestMultiplier: 1.2 },
 	{ installments: 8, interestMultiplier: 1.2 },
 	{ installments: 10, interestMultiplier: 1.2 },
 ];
@@ -30,20 +32,22 @@ export default function RentSection() {
 
 	// Input values parsing
 	const nPreco = UnmaskBRL(price);
-	const nEntradaEfetiva = UnmaskBRL(customDownpay);
+	const nEntradaCustomizada = UnmaskBRL(customDownpay);
 	const nCreditoDeTroca = UnmaskBRL(tradein);
 
-	const nRestante = nPreco - nEntradaEfetiva;
+	const nEntradaMinimaRelativa = nPreco * (DOWN_PAYMENT_PERCENT / 100);
+	const nEntradaMinimaTotal = nEntradaMinimaRelativa + FIXED_DOWN_PAYMENT;
 
-	const nEntradaRelativa = nPreco * (DOWN_PAYMENT_PERCENT / 100);
-	const nEntradaMinimaTotal = nEntradaRelativa + FIXED_DOWN_PAYMENT;
+	const useCustomPaydown = nEntradaCustomizada !== 0;
+	// A entrada que afetará o cálculo.
+	const nEntradaEfetiva = useCustomPaydown
+		? nEntradaCustomizada
+		: nEntradaMinimaTotal;
 
+	// A entrada final que vai ser mostrada no simulador.
 	const nEntradaIlustrativa = nEntradaEfetiva - nCreditoDeTroca;
 
-	// Essentially: when the price changes, set the downpay input to the minimum accepted
-	useEffect(() => {
-		setCustomDownpay(MaskBRL(nEntradaMinimaTotal * 100));
-	}, [nEntradaMinimaTotal]);
+	const nRestante = nPreco - nEntradaEfetiva;
 
 	// history section
 
@@ -77,7 +81,7 @@ export default function RentSection() {
 				<button
 					type="button"
 					onClick={() => setShowDetails(!showDetails)}
-					title="Mostrar mais detalhes sobre o cálculo dos valores"
+					title="Mostrar como os cálculos estão sendo feitos."
 					className="bg-slate-700 select-none text-sm rounded px-3 flex gap-2 items-center"
 				>
 					<Checkbox checked={showDetails} />
@@ -96,11 +100,21 @@ export default function RentSection() {
 						Valor à vista: <b>{BRL(nPreco)}</b>
 						<br />
 						{showDetails ? (
-							<div>
-								Entrada: Efetiva (<b>{BRL(nEntradaEfetiva)}</b>) - Troca (
-								<b>{BRL(nCreditoDeTroca)}</b>) = Soma (
-								<b>{BRL(nEntradaIlustrativa)}</b>)
-							</div>
+							useCustomPaydown ? (
+								<div>
+									Entrada: Customizada (<b>{BRL(nEntradaCustomizada)}</b>) -
+									Crédito de Troca (<b>{BRL(nCreditoDeTroca)}</b>) = Soma (
+									<b>{BRL(nEntradaIlustrativa)}</b>)
+								</div>
+							) : (
+								<div>
+									Entrada: {DOWN_PAYMENT_PERCENT}% (
+									<b>{BRL(nEntradaMinimaRelativa)}</b>) + Fixa (
+									<b>{BRL(FIXED_DOWN_PAYMENT)}</b>) - Crédito de Troca (
+									<b>{BRL(nCreditoDeTroca)}</b>) = Soma (
+									<b>{BRL(nEntradaIlustrativa)}</b>)
+								</div>
+							)
 						) : (
 							<div>
 								Entrada: <b>{BRL(nEntradaIlustrativa)}</b>
@@ -113,7 +127,7 @@ export default function RentSection() {
 							const juros = nRestante * options.interestMultiplier;
 
 							const restanteComJuros = nRestante + juros;
-							const parcelas = restanteComJuros / options.installments;
+							const parcela = restanteComJuros / options.installments;
 
 							const total = nEntradaEfetiva + restanteComJuros;
 
@@ -126,7 +140,7 @@ export default function RentSection() {
 										<b>
 											<i>{options.installments}x</i>
 										</b>{" "}
-										de <b>{BRL(parcelas)}</b>
+										de <b>{BRL(parcela)}</b>
 									</p>
 
 									{showDetails ? (
@@ -161,6 +175,8 @@ export default function RentSection() {
 						onChange={(e) => {
 							const masked = MaskBRL(e.target.value);
 							updateHistory(masked);
+							// Reset custom downpay for safety.
+							setCustomDownpay(MaskBRL(0));
 							setPrice(masked);
 						}}
 					/>
@@ -179,22 +195,24 @@ export default function RentSection() {
 
 					<Input
 						className="w-auto"
-						title={`Entrada customizada (em R$) (mínimo: ${BRL(nEntradaMinimaTotal)})`}
+						containerClassName="mt-4"
+						title={`Entrada customizada (em R$)`}
 						value={customDownpay}
 						onChange={(e) => setCustomDownpay(MaskBRL(e.target.value))}
 					/>
-					<p className="text-xs font-medium text-black/75">
+					<p className="border-l-2 border-slate-400 bg-slate-100 py-1 pl-2 text-xs font-medium text-black/75">
 						Usado quando o cliente quer dar uma entrada diferente da mínima
-						exigida.
+						exigida, que seria de {BRL(nEntradaMinimaTotal)}.
 					</p>
 
 					<Input
 						className="w-auto"
+						containerClassName="mt-4"
 						title="Crédito de troca (em R$)"
 						value={tradein}
 						onChange={(e) => setTradein(MaskBRL(e.target.value))}
 					/>
-					<p className="text-xs font-medium text-black/75">
+					<p className="border-l-2 border-slate-400 bg-slate-100 py-1 pl-2 text-xs font-medium text-black/75">
 						Usado quando um aparelho está sendo entregue como parte da entrada,
 						este valor será abatido da entrada e irá gerar um valor de torna se
 						necessário.
