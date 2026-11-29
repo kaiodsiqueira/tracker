@@ -71,10 +71,6 @@ export default function DisplayToilUser(props: {
 
 	const hoursEquivalent = getEquivalentHoursValueMessageFor(props.user);
 
-	const _totalLogsCount =
-		(props.user.metrics?.totalNegativeLogs || 0) +
-		(props.user.metrics?.totalPositiveLogs || 0);
-
 	return (
 		<div className="border border-slate-800/20 rounded-lg p-3">
 			<div>

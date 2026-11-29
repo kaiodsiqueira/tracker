@@ -35,7 +35,7 @@ export function useToil() {
 			...(users[index].logs ?? []).slice(0, 5),
 		];
 
-		// Metrics where discontinued.
+		// Metrics were discontinued.
 		if (users[index].metrics) delete users[index].metrics;
 
 		// update the state with a new copy of the users array to trigger a re-render
