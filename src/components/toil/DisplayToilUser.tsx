@@ -71,7 +71,7 @@ export default function DisplayToilUser(props: {
 
 	const hoursEquivalent = getEquivalentHoursValueMessageFor(props.user);
 
-	const totalLogsCount =
+	const _totalLogsCount =
 		(props.user.metrics?.totalNegativeLogs || 0) +
 		(props.user.metrics?.totalPositiveLogs || 0);
 
@@ -178,27 +178,6 @@ export default function DisplayToilUser(props: {
 						<span className="opacity-40">Nenhum registro ainda</span>
 					)}
 				</ul>
-
-				{props.user.metrics && (
-					<div className="mt-2">
-						<div className="rounded-full overflow-hidden bg-red-700 h-1">
-							<div
-								style={{
-									width: `${(props.user.metrics.totalPositiveLogs / totalLogsCount) * 100}%`,
-								}}
-								className="bg-emerald-700 border-r-2 border-white h-full transition duration-200"
-							></div>
-						</div>
-						<div className="mt-1 text-[10px] flex justify-between">
-							<p className="text-emerald-900">
-								{props.user.metrics.totalPositiveLogs}
-							</p>
-							<p className="text-red-900">
-								{props.user.metrics.totalNegativeLogs}
-							</p>
-						</div>
-					</div>
-				)}
 
 				{props.user.salary && (
 					<p className="text-[8px] opacity-25 mt-2">

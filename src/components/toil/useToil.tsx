@@ -31,20 +31,12 @@ export function useToil() {
 		users[index].logs = [
 			// insert new log at the beginning
 			{ sign: StrSign(amount), amount, reason },
-			// keep only the last 5 logs
-			...(users[index].logs ?? []).slice(0, 4),
+			// keep only the last 6 logs
+			...(users[index].logs ?? []).slice(0, 5),
 		];
 
-		// update related metrics
-
-		if (!users[index].metrics) {
-			// default metrics if not present
-			users[index].metrics = { totalNegativeLogs: 0, totalPositiveLogs: 0 };
-		}
-
-		const key = amount < 0 ? "totalNegativeLogs" : "totalPositiveLogs";
-
-		users[index].metrics[key] += Math.abs(amount);
+		// Metrics where discontinued.
+		if (users[index].metrics) delete users[index].metrics;
 
 		// update the state with a new copy of the users array to trigger a re-render
 		setUsers([...users]);
