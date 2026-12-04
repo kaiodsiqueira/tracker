@@ -35,7 +35,13 @@ export default function NewReminderDialog({
 	useHotkey("Enter", submit, { ignoreInputs: false, enabled: isOpen });
 
 	return (
-		<Dialog open={isOpen} onOpenChange={(o) => setIsOpen(o)}>
+		<Dialog
+			open={isOpen}
+			onOpenChange={(o) => {
+				setTypedReminderName("");
+				setIsOpen(o);
+			}}
+		>
 			<DialogContent>
 				<DialogHeader>
 					<DialogTitle>Criar novo lembrete</DialogTitle>

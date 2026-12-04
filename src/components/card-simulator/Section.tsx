@@ -130,6 +130,7 @@ export default function CardSimulatorSection() {
 					</div>
 
 					<Input
+						id="card-simulator-input"
 						containerClassName="mt-2"
 						className="w-auto"
 						title="Valor (em R$)"
