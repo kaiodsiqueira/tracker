@@ -1,7 +1,7 @@
+import { formatForDisplay, useHotkey } from "@tanstack/react-hotkeys";
 import { CreditCard, Info } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
-
 import { useDebounce, useValuesHistory } from "@/hooks";
 import { MaskBRL, UnmaskBRL } from "@/lib/masks";
 import type { LiProps } from "@/lib/types";
@@ -12,11 +12,27 @@ import { Title } from "../StaticComponents";
 import gateways from "./fees";
 
 export default function CardSimulatorSection() {
+	const containerRef = useRef<HTMLDivElement>(null);
+	const priceInputRef = useRef<HTMLInputElement>(null);
+
 	const [showDetails, setShowDetails] = useState(false);
 	const [gateway, setGateway] = useState("Mastercard/Visa");
 
 	const [price, setPrice] = useState(MaskBRL(100000));
 	const nPreco = UnmaskBRL(price);
+
+	useHotkey("Mod+S", () => {
+		setPrice(MaskBRL(0));
+
+		containerRef.current?.scrollIntoView({
+			behavior: "smooth",
+			block: "center",
+		});
+
+		setTimeout(() => {
+			priceInputRef.current?.focus();
+		}, 300);
+	});
 
 	const [valuesHistory, setValuesHistory] = useValuesHistory(
 		"history-card-simulated-values",
@@ -39,7 +55,10 @@ export default function CardSimulatorSection() {
 	const nTotalNoDebito = nPreco + nJurosNoDebito;
 
 	return (
-		<section className="border bg-neutral-50 border-black/20 shadow-lg rounded">
+		<section
+			ref={containerRef}
+			className="border bg-neutral-50 border-black/20 shadow-lg rounded"
+		>
 			<header className="p-4 text-white flex justify-between gap-2 bg-emerald-900">
 				<div className="flex gap-2 items-center">
 					<CreditCard size={30} />
@@ -130,7 +149,7 @@ export default function CardSimulatorSection() {
 					</div>
 
 					<Input
-						id="card-simulator-input"
+						ref={priceInputRef}
 						containerClassName="mt-2"
 						className="w-auto"
 						title="Valor (em R$)"
@@ -167,7 +186,10 @@ export default function CardSimulatorSection() {
 					</div>
 
 					<h1 className="mt-4 text-2xl font-bold">Sobre</h1>
-					<p>Nenhuma nota adicionada.</p>
+					<p className="text-sm">
+						Você pode apertar {formatForDisplay("Mod+S")} para vir rapidamente à
+						esta seção de qualquer lugar da página.
+					</p>
 				</div>
 			</div>
 		</section>
