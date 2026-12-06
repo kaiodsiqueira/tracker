@@ -13,7 +13,12 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { BRL, minutesToDuration, whichSign } from "@/lib/utility";
+import {
+	abbreviateDurationString,
+	BRL,
+	minutesToDuration,
+	whichSign,
+} from "@/lib/utility";
 import Badge from "../Badge";
 import Button from "../Button";
 import { ColoredNumberAnwser } from "../Common";
@@ -59,7 +64,9 @@ export default function DisplayToilUser(props: {
 	const [isEditingUserDialogOpen, setIsEditingUserDialogOpen] = useState(false);
 
 	// Amount of hours this user has prettified for display
-	const totalHours = minutesToDuration(Math.abs(props.user.amount));
+	const totalHours = abbreviateDurationString(
+		minutesToDuration(Math.abs(props.user.amount)),
+	);
 
 	// Get avatar url by name or run special function to get url
 	let avatarUrl = AVATARS_URLS[props.user.avatar];
@@ -160,13 +167,16 @@ export default function DisplayToilUser(props: {
 
 							return (
 								<li
-									key={log.reason}
+									key={log.amount.toString() + log.reason}
 									className={
 										log.sign === "+" ? "text-green-800" : "text-red-800"
 									}
 								>
-									{log.sign} {minutesToDuration(Math.abs(log.amount))}:{" "}
-									{log.reason}
+									{log.sign}{" "}
+									{abbreviateDurationString(
+										minutesToDuration(Math.abs(log.amount)),
+									)}
+									: {log.reason}
 								</li>
 							);
 						})

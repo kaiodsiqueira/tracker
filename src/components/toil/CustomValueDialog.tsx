@@ -1,6 +1,7 @@
 import { formatForDisplay, useHotkey } from "@tanstack/react-hotkeys";
-import { useState } from "react";
-
+import { type Day, subDays } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import { useEffect, useState } from "react";
 import Button from "@/components/Button";
 import { Input } from "@/components/Common";
 import { Shortcut } from "@/components/StaticComponents";
@@ -12,12 +13,27 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { MaskMinutes, UnmaskMinutes } from "@/lib/masks";
 import type { SS } from "@/lib/types";
 import { minutesToDuration, tw, whichSign } from "@/lib/utility";
-
 export const MONTHLY_WORKING_DAYS = 24; // Dias trabalhados por mês
 export const DAILY_WORKING_HOURS_IN_MINUTES = 520; // 8h 40m
+
+const MULTIPLIERS = {
+	none: {
+		label: "Nenhum",
+		multiple: 1,
+	},
+	normal: {
+		label: "Normal",
+		multiple: 1.5,
+	},
+	holiday: {
+		label: "Feriado",
+		multiple: 2,
+	},
+};
+
+type MultiplierKey = keyof typeof MULTIPLIERS;
 
 export default function CustomValueDialog({
 	isOpen,
@@ -34,11 +50,25 @@ export default function CustomValueDialog({
 	//
 	onSubmit: (customAmount: number, reason: string) => void;
 }) {
-	const [customAmount, setCustomAmount] = useState("");
-	const [reason, setReason] = useState("");
+	const [mode, setMode] = useState<"add" | "subtract">("add");
+	const [multiplier, setMultiplier] = useState<MultiplierKey>("normal");
+	// User inputs states
+	const [hours, setHours] = useState("0");
+	const [minutes, setMinutes] = useState("0");
+	const [reason, setReason] = useState(suggestReasonMessage(mode));
+
+	const calculateAmount = () => {
+		const nHours = parseInt(hours, 10) || 0;
+		const nMinutes = parseFloat(minutes) || 0;
+
+		const absAmount = nHours * 60 + nMinutes;
+		return (
+			absAmount * (mode === "add" ? 1 : -1) * MULTIPLIERS[multiplier].multiple
+		);
+	};
 
 	const submit = () => {
-		const amount = UnmaskMinutes(customAmount);
+		const amount = calculateAmount();
 
 		if (amount === 0) return;
 		if (reason.trim().length === 0) return;
@@ -47,10 +77,22 @@ export default function CustomValueDialog({
 		onSubmit(amount, reason);
 
 		// reset states
-		setCustomAmount("");
+		setHours("0");
+		setMinutes("0");
+
 		setReason("");
 		setIsOpen(false);
 	};
+
+	const quickSet = (rawMinutes: number) => {
+		setMode(Math.sign(rawMinutes) === -1 ? "subtract" : "add");
+		setHours(Math.floor(Math.abs(rawMinutes) / 60).toString());
+		setMinutes((Math.abs(rawMinutes) % 60).toString());
+	};
+
+	useEffect(() => {
+		setReason(suggestReasonMessage(mode));
+	}, [mode]);
 
 	useHotkey("Enter", submit, { ignoreInputs: false, enabled: isOpen });
 
@@ -59,49 +101,131 @@ export default function CustomValueDialog({
 			<DialogContent>
 				<DialogHeader>
 					<DialogTitle>{modalTitle}</DialogTitle>
-					<DialogDescription className="mb-2 text-[10px] text-black/80">
-						Utilize minutos positivo para somar ou negativo para subtrair do
-						valor atual ({minutesToDuration(currentAmount)}).
+					<DialogDescription>
+						O valor atual é <b>{minutesToDuration(currentAmount) || "0h 0m"}</b>
 					</DialogDescription>
 				</DialogHeader>
 
-				<Input
-					type="text"
-					placeholder="eg.: 120, -30, 1h30m, -2h"
-					title={`Valor da alteração (${UnmaskMinutes(customAmount)})`}
-					value={customAmount}
-					className="w-full"
-					onChange={(e) => setCustomAmount(MaskMinutes(e.target.value))}
-				/>
+				<div>
+					<span className="text-xs font-semibold">
+						Selecione o modo da operação:
+					</span>
+
+					<div className="mt-1 flex gap-1">
+						<button
+							type="button"
+							onClick={() => {
+								setMode("subtract");
+								setMultiplier("none");
+							}}
+							className={tw(
+								"bg-neutral-50 text-neutral-900 border border-neutral-200 w-full py-2 hover:cursor-pointer",
+								mode === "subtract" && "font-bold bg-red-900 text-red-50",
+							)}
+						>
+							Subtrair
+						</button>
+
+						<button
+							type="button"
+							onClick={() => {
+								setMode("add");
+								if (multiplier === "none") setMultiplier("normal");
+							}}
+							className={tw(
+								"bg-neutral-50 text-neutral-900 border border-neutral-200 w-full py-2 hover:cursor-pointer",
+								mode === "add" && "font-bold bg-emerald-900 text-emerald-50",
+							)}
+						>
+							Adicionar
+						</button>
+					</div>
+				</div>
+
+				<div>
+					<span className="text-xs font-semibold">
+						Selecione o multiplicador:
+					</span>
+
+					<div className="mt-1 flex gap-1">
+						{Object.entries(MULTIPLIERS).map(([k, v]) => (
+							<button
+								key={k}
+								type="button"
+								onClick={() => setMultiplier(k as MultiplierKey)}
+								className={tw(
+									"bg-neutral-50 text-neutral-900 border border-neutral-200 w-full py-2 hover:cursor-pointer",
+									multiplier === k &&
+										"font-bold bg-neutral-900 text-neutral-50",
+								)}
+							>
+								{v.label} ({v.multiple}x)
+							</button>
+						))}
+					</div>
+				</div>
+
+				<div className="flex gap-2">
+					<Input
+						type="number"
+						title="Horas"
+						value={hours}
+						className="text-4xl font-bold py-4"
+						onChange={(e) => setHours(e.target.value)}
+					/>
+					<Input
+						type="number"
+						title="Minutos"
+						value={minutes}
+						className="text-4xl font-bold py-4"
+						onChange={(e) => setMinutes(e.target.value)}
+					/>
+				</div>
 
 				{/* DIV WITH COMMON PRESETS FOR MINUTES ADJUSTMENT */}
 				<div className="grid grid-cols-5 gap-1">
 					<MinutePresetButton
 						name="Subtrair Diária"
 						value={-DAILY_WORKING_HOURS_IN_MINUTES}
-						setCustomAmount={setCustomAmount}
+						onClick={(value) => {
+							quickSet(value);
+							setMultiplier("none");
+						}}
 					/>
 					<MinutePresetButton
 						name="Subtrair Meia Diária"
 						value={-DAILY_WORKING_HOURS_IN_MINUTES / 2}
-						setCustomAmount={setCustomAmount}
+						onClick={(value) => {
+							quickSet(value);
+							setMultiplier("none");
+						}}
 					/>
 
 					<MinutePresetButton
 						name="Zerar"
 						value={-currentAmount}
-						setCustomAmount={setCustomAmount}
+						onClick={(value) => {
+							quickSet(value);
+							setMultiplier("none");
+							setReason("VENDEU");
+						}}
 					/>
 
 					<MinutePresetButton
 						name="Adicionar Meia Diária"
 						value={DAILY_WORKING_HOURS_IN_MINUTES / 2}
-						setCustomAmount={setCustomAmount}
+						onClick={(value) => {
+							quickSet(value);
+							if (multiplier === "none") setMultiplier("normal");
+						}}
 					/>
 					<MinutePresetButton
 						name="Adicionar Diária"
 						value={DAILY_WORKING_HOURS_IN_MINUTES}
-						setCustomAmount={setCustomAmount}
+						onClick={(value) => {
+							quickSet(value);
+							if (multiplier === "none") setMultiplier("normal");
+						}}
 					/>
 				</div>
 
@@ -113,6 +237,8 @@ export default function CustomValueDialog({
 					className="w-full"
 					onChange={(e) => setReason(e.target.value)}
 				/>
+
+				<ResumeCustomOperation value={calculateAmount()} />
 
 				<DialogFooter className="flex-row justify-center">
 					<Button theme="success" onClick={submit} className="w-fit">
@@ -135,7 +261,7 @@ export default function CustomValueDialog({
 function MinutePresetButton(props: {
 	name: string;
 	value: number;
-	setCustomAmount: SS<string>;
+	onClick: (v: number) => void;
 }) {
 	const sign = whichSign(props.value);
 
@@ -143,7 +269,7 @@ function MinutePresetButton(props: {
 		<button
 			tabIndex={-1}
 			type="button"
-			onClick={() => props.setCustomAmount(props.value.toString())}
+			onClick={() => props.onClick(props.value)}
 			className={tw(
 				"flex flex-col hover:cursor-pointer rounded p-2",
 				[
@@ -157,4 +283,41 @@ function MinutePresetButton(props: {
 			<p className="mt-auto font-bold">{props.value}</p>
 		</button>
 	);
+}
+
+function ResumeCustomOperation({ value }: { value: number }) {
+	const sign = Math.sign(value);
+	if (sign === 0) return <span className="text-xs">Nenhuma alteração</span>;
+
+	const abs = Math.abs(value);
+
+	return (
+		<span className="text-xs">
+			Será {sign === -1 ? "subtraído " : "adicionado "}
+			<b>{minutesToDuration(abs)}</b> (<b>{value}m</b>)
+		</span>
+	);
+}
+
+function suggestReasonMessage(
+	mode: "add" | "subtract",
+	now: Date = new Date(),
+) {
+	const keyword = mode === "add" ? "HX" : "ATRASO";
+
+	let shift = "MANHÃ";
+	let targetDayIndex = now.getDay() as Day;
+
+	// Se for antes das 12h, então o atraso é referente ao dia anterior pela tarde, e não ao dia atual.
+	if (now.getHours() < 12) {
+		targetDayIndex = subDays(now, 1).getDay() as Day;
+		shift = "TARDE";
+	}
+
+	const dayOfTheWeek = ptBR.localize
+		.day(targetDayIndex)
+		.slice(0, 3)
+		.toUpperCase();
+
+	return `${keyword} ${dayOfTheWeek} ${shift}`;
 }

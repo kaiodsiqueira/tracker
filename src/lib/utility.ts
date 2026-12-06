@@ -56,6 +56,16 @@ export function minutesToDuration(minutes: number) {
 	return formatDuration(duration, { locale: ptBR });
 }
 
+export function abbreviateDurationString(dstr: string): string {
+	return dstr
+		.replace(/(\d+) anos?/, "$1a")
+		.replace(/(\d+) meses?/, "$1M")
+		.replace(/(\d+) dias?/, "$1d")
+		.replace(/(\d+) horas?/, "$1h")
+		.replace(/(\d+) minutos?/, "$1m")
+		.replace(/(\d+) segundos?/, "$1s");
+}
+
 // Returns a string representation of the current date in the format "YYYY-MM-DD-HH-mm-ss"
 export function getNowDateOrderedDashedString() {
 	const now = new Date();
