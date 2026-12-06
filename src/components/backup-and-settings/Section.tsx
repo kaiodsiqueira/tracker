@@ -7,7 +7,7 @@ import {
 	setPersistentStorage,
 } from "../../lib/utility";
 import Button from "../Button";
-import { Input, PasswordInput } from "../Common";
+import { Input, PasswordInput, SimpleCheckbox } from "../Common";
 
 // Keys used in local storage to be backed up
 const scopes = [
@@ -17,6 +17,7 @@ const scopes = [
 	"history-rent-simulated-values",
 	"crypto-password",
 	"last-typed-annotation-message",
+	"hide-centralized-management-sections",
 ];
 
 function isDirPickSupported() {
@@ -59,9 +60,21 @@ async function createAndDownloadBackup() {
 }
 
 export default function SettingsSection() {
+	const [
+		hideCentralizedManagementSections,
+		setHideCentralizedManagementSections,
+	] = useState(getPersistentStorage("hide-centralized-management-sections"));
+
 	const [cryptoPassword, setCryptoPassword] = useState(
 		getPersistentStorage("crypto-password") || "admin",
 	);
+
+	useEffect(() => {
+		setPersistentStorage(
+			"hide-centralized-management-sections",
+			hideCentralizedManagementSections,
+		);
+	}, [hideCentralizedManagementSections]);
 
 	useEffect(() => {
 		setPersistentStorage("crypto-password", cryptoPassword);
@@ -126,6 +139,17 @@ export default function SettingsSection() {
 				>
 					Senha de criptografia
 				</PasswordInput>
+
+				<SimpleCheckbox
+					checked={hideCentralizedManagementSections}
+					onCheckedChange={(value) => {
+						setHideCentralizedManagementSections(value);
+						window.location.reload();
+					}}
+					description="Esconde as seções de lembretes e de gerenciamento de horas."
+				>
+					Esconder Seções de Gerenciamento Centralizado
+				</SimpleCheckbox>
 			</div>
 		</div>
 	);

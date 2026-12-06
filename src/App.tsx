@@ -4,15 +4,20 @@ import PrintableAnnotationsSection from "./components/printable-annotations/Sect
 import RemindersSection from "./components/section-reminders/Section";
 import RentSection from "./components/section-rent-simulator/Section";
 import ToilSection from "./components/toil/ToilSection";
+import { getPersistentStorage } from "./lib/utility";
 
 function App() {
+	const hideManagementSections = getPersistentStorage(
+		"hide-centralized-management-sections",
+	);
+
 	return (
 		<main className="bg-neutral-100 flex flex-col gap-4 px-1 sm:px-10 py-5">
-			<RemindersSection />
+			{!hideManagementSections && <RemindersSection />}
 			<RentSection />
 			<CardSimulatorSection />
 			<PrintableAnnotationsSection />
-			<ToilSection />
+			{!hideManagementSections && <ToilSection />}
 			<SettingsSection />
 
 			<footer className="w-full border-t px-20 py-5 flex justify-center text-[5px]">
