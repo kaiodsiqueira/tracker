@@ -55,7 +55,7 @@ export default function CustomValueDialog({
 	// User inputs states
 	const [hours, setHours] = useState("0");
 	const [minutes, setMinutes] = useState("0");
-	const [reason, setReason] = useState(suggestReasonMessage(mode));
+	const [reason, setReason] = useState("");
 
 	const calculateAmount = () => {
 		const nHours = parseInt(hours, 10) || 0;
@@ -91,8 +91,10 @@ export default function CustomValueDialog({
 	};
 
 	useEffect(() => {
-		setReason(suggestReasonMessage(mode));
-	}, [mode]);
+		if (reason.toLowerCase().includes("feriado")) {
+			setMultiplier("holiday");
+		}
+	}, [reason]);
 
 	useHotkey("Enter", submit, { ignoreInputs: false, enabled: isOpen });
 
@@ -117,6 +119,7 @@ export default function CustomValueDialog({
 							onClick={() => {
 								setMode("subtract");
 								setMultiplier("none");
+								setReason(suggestReasonMessage("subtract"));
 							}}
 							className={tw(
 								"bg-neutral-50 text-neutral-900 border border-neutral-200 w-full py-2 hover:cursor-pointer",
@@ -131,6 +134,7 @@ export default function CustomValueDialog({
 							onClick={() => {
 								setMode("add");
 								if (multiplier === "none") setMultiplier("normal");
+								setReason(suggestReasonMessage("add"));
 							}}
 							className={tw(
 								"bg-neutral-50 text-neutral-900 border border-neutral-200 w-full py-2 hover:cursor-pointer",
@@ -190,6 +194,7 @@ export default function CustomValueDialog({
 						onClick={(value) => {
 							quickSet(value);
 							setMultiplier("none");
+							setReason("");
 						}}
 					/>
 					<MinutePresetButton
@@ -198,6 +203,7 @@ export default function CustomValueDialog({
 						onClick={(value) => {
 							quickSet(value);
 							setMultiplier("none");
+							setReason("");
 						}}
 					/>
 
@@ -217,6 +223,7 @@ export default function CustomValueDialog({
 						onClick={(value) => {
 							quickSet(value);
 							if (multiplier === "none") setMultiplier("normal");
+							setReason("");
 						}}
 					/>
 					<MinutePresetButton
@@ -225,6 +232,7 @@ export default function CustomValueDialog({
 						onClick={(value) => {
 							quickSet(value);
 							if (multiplier === "none") setMultiplier("normal");
+							setReason("");
 						}}
 					/>
 				</div>
