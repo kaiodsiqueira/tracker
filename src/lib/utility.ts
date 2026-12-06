@@ -110,3 +110,28 @@ export function displayPrettyDate() {
 
 	return `${formattedDate} às ${formattedTime}`;
 }
+
+export function downloadCanvasAsPNG(
+	canvas: HTMLCanvasElement,
+	filename: string,
+) {
+	canvas.toBlob((blob) => {
+		if (!blob) {
+			console.error("Failed to convert canvas to blob.");
+			return;
+		}
+		// 1. Create a temporary object URL from the blob
+		const url = URL.createObjectURL(blob);
+
+		// 2. Create a hidden anchor tag and set the filename
+		const link = document.createElement("a");
+		link.href = url;
+		link.download = filename;
+
+		// 3. Trigger the download and clean up
+		document.body.appendChild(link);
+		link.click();
+		document.body.removeChild(link);
+		URL.revokeObjectURL(url);
+	}, "image/png");
+}

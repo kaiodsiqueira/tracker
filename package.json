@@ -17,6 +17,7 @@
 		"class-variance-authority": "^0.7.1",
 		"cn": "^0.2.6",
 		"date-fns": "^4.4.0",
+		"html2canvas-pro": "^2.6.6",
 		"lucide-react": "^1.42.0",
 		"react": "^19.2.8",
 		"react-dom": "^19.2.8",

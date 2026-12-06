@@ -1,9 +1,11 @@
-import { Calculator, Info } from "lucide-react";
-import { useState } from "react";
+import html2canvas from "html2canvas-pro";
+import { Calculator, ImageDown, Info } from "lucide-react";
+import { useRef, useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useDebounce, useValuesHistory } from "@/hooks";
 import { MaskBRL, UnmaskBRL } from "@/lib/masks";
-import { BRL } from "@/lib/utility";
+import { BRL, downloadCanvasAsPNG } from "@/lib/utility";
+import Button from "../Button";
 import { Input } from "../Common";
 import { Title } from "../StaticComponents";
 
@@ -23,6 +25,7 @@ const INSTALLMENTS = [
 ];
 
 export default function RentSection() {
+	const boardRef = useRef<HTMLDivElement>(null);
 	const [showDetails, setShowDetails] = useState(false);
 
 	// Input states
@@ -91,7 +94,7 @@ export default function RentSection() {
 
 			<div className="mt-2 p-4 grid grid-cols-1 md:grid-cols-2 gap-6">
 				{/* SIMULATION SECTION DIV */}
-				<div className="h-fit p-4 rounded border bg-neutral-100">
+				<div ref={boardRef} className="h-fit p-4 rounded border bg-neutral-100">
 					<h1 className="mb-4 px-2 py-1 text-sm font-medium w-fit rounded-md bg-slate-800 text-neutral-100 flex items-center gap-1">
 						<Info size={12} /> Simulação na modalidade de aluguel
 					</h1>
@@ -166,6 +169,20 @@ export default function RentSection() {
 							Ajuste os valores de acordo com a sua venda.
 						</p>
 					</div>
+
+					<Button
+						onClick={() => {
+							boardRef.current &&
+								html2canvas(boardRef.current, { scale: 2 }).then((canvas) => {
+									downloadCanvasAsPNG(
+										canvas,
+										`Simulação Aluguel ${nPreco}.png`,
+									);
+								});
+						}}
+					>
+						<ImageDown /> Salvar simulação .PNG
+					</Button>
 
 					<Input
 						containerClassName="mt-2"

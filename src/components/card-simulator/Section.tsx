@@ -1,11 +1,13 @@
 import { formatForDisplay, useHotkey } from "@tanstack/react-hotkeys";
-import { CreditCard, Info } from "lucide-react";
+import html2canvas from "html2canvas-pro";
+import { CreditCard, ImageDown, Info } from "lucide-react";
 import { useRef, useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useDebounce, useValuesHistory } from "@/hooks";
 import { MaskBRL, UnmaskBRL } from "@/lib/masks";
 import type { LiProps } from "@/lib/types";
-import { BRL } from "@/lib/utility";
+import { BRL, downloadCanvasAsPNG } from "@/lib/utility";
+import Button from "../Button";
 import { Input } from "../Common";
 import SimpleSelect from "../commons/SimpleSelect";
 import { Title } from "../StaticComponents";
@@ -14,6 +16,7 @@ import gateways from "./fees";
 export default function CardSimulatorSection() {
 	const containerRef = useRef<HTMLDivElement>(null);
 	const priceInputRef = useRef<HTMLInputElement>(null);
+	const boardRef = useRef<HTMLDivElement>(null);
 
 	const [showDetails, setShowDetails] = useState(false);
 	const [gateway, setGateway] = useState("Mastercard/Visa");
@@ -84,7 +87,10 @@ export default function CardSimulatorSection() {
 
 			<div className="mt-2 p-4 grid grid-cols-1 md:grid-cols-3 gap-6">
 				{/* SIMULATION SECTION DIV */}
-				<div className="h-fit col-span-2 p-4 rounded border bg-neutral-100">
+				<div
+					ref={boardRef}
+					className="h-fit col-span-2 p-4 rounded border bg-neutral-100"
+				>
 					<div className="flex flex-wrap gap-4 items-center">
 						<h1 className="px-2 py-1 text-sm font-medium w-fit rounded-md bg-emerald-900 text-neutral-100 flex items-center gap-1">
 							<Info size={12} /> Simulação no cartão
@@ -147,6 +153,17 @@ export default function CardSimulatorSection() {
 							Ajuste os valores de acordo com a sua venda.
 						</p>
 					</div>
+
+					<Button
+						onClick={() => {
+							boardRef.current &&
+								html2canvas(boardRef.current, { scale: 2 }).then((canvas) => {
+									downloadCanvasAsPNG(canvas, `Simulação Cartão ${nPreco}.png`);
+								});
+						}}
+					>
+						<ImageDown /> Salvar simulação .PNG
+					</Button>
 
 					<Input
 						ref={priceInputRef}
