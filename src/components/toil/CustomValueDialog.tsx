@@ -303,15 +303,21 @@ function suggestReasonMessage(
 	mode: "add" | "subtract",
 	now: Date = new Date(),
 ) {
+	// now.setHours(8);
 	const keyword = mode === "add" ? "HX" : "ATRASO";
 
-	let shift = "MANHÃ";
+	let shift = now.getHours() < 12 ? "MANHÃ" : "TARDE";
 	let targetDayIndex = now.getDay() as Day;
 
-	// Se for antes das 12h, então o atraso é referente ao dia anterior pela tarde, e não ao dia atual.
-	if (now.getHours() < 12) {
-		targetDayIndex = subDays(now, 1).getDay() as Day;
-		shift = "TARDE";
+	if (mode === "add") {
+		if (now.getHours() < 12) {
+			// Se for de manha, a hora extra provavelmente é referente ao dia anterior pela tarde.
+			targetDayIndex = subDays(now, 1).getDay() as Day;
+			shift = "TARDE";
+		} else {
+			// Se for de tarde, deve ser referente ao mesmo dia mas no turno anterior.
+			shift = "MANHÃ";
+		}
 	}
 
 	const dayOfTheWeek = ptBR.localize
