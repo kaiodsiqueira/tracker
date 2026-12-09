@@ -1,7 +1,7 @@
 {
 	"name": "tracker",
 	"private": true,
-	"version": "0.0.0",
+	"version": "0.1.2",
 	"type": "module",
 	"scripts": {
 		"dev": "vite",
@@ -22,7 +22,6 @@
 		"react": "^19.2.8",
 		"react-dom": "^19.2.8",
 		"react-to-print": "^3.3.0",
-		"recharts": "^3.8.0",
 		"shadcn": "^4.21.0",
 		"tailwind-merge": "^3.6.0",
 		"tailwind-variants": "^3.3.1",
