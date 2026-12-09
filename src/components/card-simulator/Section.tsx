@@ -10,7 +10,7 @@ import { BRL, downloadCanvasAsPNG } from "@/lib/utility";
 import Button from "../Button";
 import { Input } from "../Common";
 import SimpleSelect from "../commons/SimpleSelect";
-import { Title } from "../StaticComponents";
+import { Shortcut, Title } from "../StaticComponents";
 import gateways from "./fees";
 
 export default function CardSimulatorSection() {
@@ -204,8 +204,8 @@ export default function CardSimulatorSection() {
 
 					<h1 className="mt-4 text-2xl font-bold">Sobre</h1>
 					<p className="text-sm">
-						Você pode apertar {formatForDisplay("Mod+S")} para vir rapidamente à
-						esta seção de qualquer lugar da página.
+						Você pode apertar <Shortcut>{formatForDisplay("Mod+S")}</Shortcut>{" "}
+						para vir rapidamente à esta seção de qualquer lugar da página.
 					</p>
 				</div>
 			</div>

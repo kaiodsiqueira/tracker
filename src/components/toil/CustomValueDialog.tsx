@@ -55,7 +55,7 @@ export default function CustomValueDialog({
 	// User inputs states
 	const [hours, setHours] = useState("0");
 	const [minutes, setMinutes] = useState("0");
-	const [reason, setReason] = useState("");
+	const [reason, setReason] = useState(suggestReasonMessage(mode));
 
 	const calculateAmount = () => {
 		const nHours = parseInt(hours, 10) || 0;
@@ -91,6 +91,7 @@ export default function CustomValueDialog({
 	};
 
 	useEffect(() => {
+		// Automatically set multiplier to holiday if the reason contains the word "feriado"
 		if (reason.toLowerCase().includes("feriado")) {
 			setMultiplier("holiday");
 		}
@@ -115,6 +116,7 @@ export default function CustomValueDialog({
 
 					<div className="mt-1 flex gap-1">
 						<button
+							tabIndex={-1}
 							type="button"
 							onClick={() => {
 								setMode("subtract");
@@ -130,6 +132,7 @@ export default function CustomValueDialog({
 						</button>
 
 						<button
+							tabIndex={-1}
 							type="button"
 							onClick={() => {
 								setMode("add");
@@ -154,6 +157,7 @@ export default function CustomValueDialog({
 					<div className="mt-1 flex gap-1">
 						{Object.entries(MULTIPLIERS).map(([k, v]) => (
 							<button
+								tabIndex={-1}
 								key={k}
 								type="button"
 								onClick={() => setMultiplier(k as MultiplierKey)}
@@ -213,7 +217,8 @@ export default function CustomValueDialog({
 						onClick={(value) => {
 							quickSet(value);
 							setMultiplier("none");
-							setReason("VENDEU");
+							// Only set reason as SOLD if we're going to subtract from the amount
+							setReason(Math.sign(value) === -1 ? "VENDEU" : "");
 						}}
 					/>
 

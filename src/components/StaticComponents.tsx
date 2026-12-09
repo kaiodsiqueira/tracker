@@ -23,7 +23,7 @@ export function Title({ children }: PropsWithChildren) {
 
 export function Shortcut({ children }: PropsWithChildren) {
 	return (
-		<kbd className="font-sans bg-white/20 text-sm px-2 py-1 rounded">
+		<kbd className="font-sans bg-black/5 text-sm px-2 py-1 rounded">
 			{children}
 		</kbd>
 	);
