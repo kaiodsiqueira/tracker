@@ -129,7 +129,7 @@ export default function RentSection() {
 							)
 						) : (
 							<div className="flex flex-col gap-1 p-4 leading-none w-full rounded bg-slate-800 text-xl">
-								<h3 className="text-sm">Caução</h3>
+								<h3 className="text-sm">Caução (entrada)</h3>
 								<p className="font-bold text-yellow-300">
 									{BRL(nEntradaIlustrativa)}
 								</p>
