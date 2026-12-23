@@ -33,6 +33,10 @@ export default function RentSection() {
 	const [customDownpay, setCustomDownpay] = useState(MaskBRL(0));
 	const [tradein, setTradein] = useState(MaskBRL(0));
 
+	const [clientName, setClientName] = useState("");
+	const [clientDocument, setClientDocument] = useState("");
+	const [modelName, setModelName] = useState("");
+
 	// Input values parsing
 	const nPreco = UnmaskBRL(price);
 	const nEntradaCustomizada = UnmaskBRL(customDownpay);
@@ -109,8 +113,12 @@ export default function RentSection() {
 						</div>
 					</div>
 
-					<div className="flex gap-1 mt-4">
-						<br />
+					<div className="flex flex-wrap gap-1 mt-4">
+						{/* <div className="flex flex-col gap-1 p-4 leading-none w-full rounded bg-slate-800 text-xl">
+              <h3 className="text-sm">Aparelho</h3>
+              <p className="font-bold text-yellow-300">{modelName}</p>
+            </div> */}
+
 						{showDetails ? (
 							useCustomPaydown ? (
 								<div>
@@ -135,15 +143,10 @@ export default function RentSection() {
 								</p>
 							</div>
 						)}
-
-						{/* <div className="flex flex-col gap-1 p-4 leading-none w-full rounded bg-slate-800 text-xl">
-                <h3 className="text-sm">Aparelho</h3>
-                <p className="font-bold text-yellow-300">iPhone 13 128GB NOVO</p>
-            </div> */}
 					</div>
 
 					<h3 className="text-sm mt-4">Opções de parcelamento &bull; Mensal</h3>
-					<ul className="kerning-none grid grid-cols-1 sm:grid-cols-2 justify-between gap-px mt-2">
+					<ul className="kerning-none grid grid-cols-1 sm:grid-cols-2 justify-between gap-1 mt-2">
 						{INSTALLMENTS.map((options) => {
 							const juros = nRestante * options.interestMultiplier;
 
@@ -157,22 +160,25 @@ export default function RentSection() {
 									key={options.installments}
 									className="text-neutral-200 bg-slate-800 rounded px-4 py-2 flex text-xl flex-col"
 								>
-									<p className="">
-										<b>
+									<p className="flex gap-2 items-center">
+										<b className="text-slate-50">
 											<i>{options.installments}x</i>
-										</b>{" "}
-										de <b className="text-yellow-300">{BRL(parcela)}</b>
+										</b>
+										<span className="text-xs text-slate-300">de</span>
+										<b className="text-yellow-300">{BRL(parcela)}</b>
 									</p>
 
-									{showDetails ? (
-										<div>
-											Entrada (<b>{BRL(nEntradaEfetiva)}</b>) + Restante (
-											<b>{BRL(nRestante)}</b>) + Juros (<b>{BRL(juros)}</b>) =
-											Total (<b>{BRL(total)}</b>)
-										</div>
-									) : (
+									{
+										showDetails && (
+											<div>
+												Entrada (<b>{BRL(nEntradaEfetiva)}</b>) + Restante (
+												<b>{BRL(nRestante)}</b>) + Juros (<b>{BRL(juros)}</b>) =
+												Total (<b>{BRL(total)}</b>)
+											</div>
+										) /* : (
 										<div className="text-sm">{BRL(restanteComJuros)}</div>
-									)}
+									) */
+									}
 								</li>
 							);
 						})}
@@ -252,6 +258,30 @@ export default function RentSection() {
 						este valor será abatido da entrada e irá gerar um valor de torna se
 						necessário.
 					</p>
+
+					<Input
+						className="w-auto"
+						containerClassName="mt-4"
+						title={`Modelo do aparelho (opcional)`}
+						value={modelName}
+						onChange={(e) => setModelName(e.target.value)}
+					/>
+
+					<Input
+						className="w-auto"
+						containerClassName="mt-4"
+						title={`Nome do cliente (opcional)`}
+						value={clientName}
+						onChange={(e) => setClientName(e.target.value)}
+					/>
+
+					<Input
+						className="w-auto"
+						containerClassName="mt-4"
+						title={`CPF do cliente (opcional)`}
+						value={clientDocument}
+						onChange={(e) => setClientDocument(e.target.value)}
+					/>
 
 					<h1 className="mt-4 text-2xl font-bold">Sobre</h1>
 					<p className="text-xs">
