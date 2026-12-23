@@ -21,7 +21,7 @@ export default function CardSimulatorSection() {
 	const [showDetails, setShowDetails] = useState(false);
 	const [gateway, setGateway] = useState("Mastercard/Visa");
 
-	const [price, setPrice] = useState(MaskBRL(100000));
+	const [price, setPrice] = useState(MaskBRL(0));
 	const nPreco = UnmaskBRL(price);
 
 	useHotkey("Mod+S", () => {

@@ -29,7 +29,7 @@ export default function RentSection() {
 	const [showDetails, setShowDetails] = useState(false);
 
 	// Input states
-	const [price, setPrice] = useState(MaskBRL(235000));
+	const [price, setPrice] = useState(MaskBRL(0));
 	const [customDownpay, setCustomDownpay] = useState(MaskBRL(0));
 	const [tradein, setTradein] = useState(MaskBRL(0));
 
@@ -50,7 +50,8 @@ export default function RentSection() {
 	// A entrada final que vai ser mostrada no simulador.
 	const nEntradaIlustrativa = nEntradaEfetiva - nCreditoDeTroca;
 
-	const nRestante = nPreco - nEntradaEfetiva;
+	// Using .max here to prevent negative values
+	const nRestante = Math.max(nPreco - nEntradaEfetiva, 0);
 
 	// history section
 
@@ -94,24 +95,32 @@ export default function RentSection() {
 
 			<div className="mt-2 p-4 grid grid-cols-1 md:grid-cols-2 gap-6">
 				{/* SIMULATION SECTION DIV */}
-				<div ref={boardRef} className="h-fit p-4 rounded border bg-neutral-100">
-					<h1 className="mb-4 px-2 py-1 text-sm font-medium w-fit rounded-md bg-slate-800 text-neutral-100 flex items-center gap-1">
-						<Info size={12} /> Simulação na modalidade de aluguel
-					</h1>
+				<div
+					ref={boardRef}
+					className="h-fit border-t-4 border-yellow-300 p-4 text-slate-100 bg-slate-900"
+				>
+					<div className="flex flex-wrap gap-4 items-center">
+						<h1 className="px-2 py-1 text-sm font-medium w-fit rounded-md bg-slate-100 text-slate-900 flex items-center gap-1">
+							<Info size={12} /> Simulação na modalidade de aluguel
+						</h1>
 
-					<div>
-						Valor à vista: <b>{BRL(nPreco)}</b>
+						<div>
+							Valor à vista: <b>{BRL(nPreco)}</b>
+						</div>
+					</div>
+
+					<div className="flex gap-1 mt-4">
 						<br />
 						{showDetails ? (
 							useCustomPaydown ? (
 								<div>
-									Entrada: Customizada (<b>{BRL(nEntradaCustomizada)}</b>) -
+									Caução: Customizada (<b>{BRL(nEntradaCustomizada)}</b>) -
 									Crédito de Troca (<b>{BRL(nCreditoDeTroca)}</b>) = Soma (
 									<b>{BRL(nEntradaIlustrativa)}</b>)
 								</div>
 							) : (
 								<div>
-									Entrada: {DOWN_PAYMENT_PERCENT}% (
+									Caução: {DOWN_PAYMENT_PERCENT}% (
 									<b>{BRL(nEntradaMinimaRelativa)}</b>) + Fixa (
 									<b>{BRL(FIXED_DOWN_PAYMENT)}</b>) - Crédito de Troca (
 									<b>{BRL(nCreditoDeTroca)}</b>) = Soma (
@@ -119,13 +128,22 @@ export default function RentSection() {
 								</div>
 							)
 						) : (
-							<div>
-								Entrada: <b>{BRL(nEntradaIlustrativa)}</b>
+							<div className="flex flex-col gap-1 p-4 leading-none w-full rounded bg-slate-800 text-xl">
+								<h3 className="text-sm">Caução</h3>
+								<p className="font-bold text-yellow-300">
+									{BRL(nEntradaIlustrativa)}
+								</p>
 							</div>
 						)}
+
+						{/* <div className="flex flex-col gap-1 p-4 leading-none w-full rounded bg-slate-800 text-xl">
+                <h3 className="text-sm">Aparelho</h3>
+                <p className="font-bold text-yellow-300">iPhone 13 128GB NOVO</p>
+            </div> */}
 					</div>
 
-					<ul className="kerning-none bg-neutral-200 grid grid-cols-1 sm:grid-cols-2 justify-between gap-px mt-4">
+					<h3 className="text-sm mt-4">Opções de parcelamento &bull; Mensal</h3>
+					<ul className="kerning-none grid grid-cols-1 sm:grid-cols-2 justify-between gap-px mt-2">
 						{INSTALLMENTS.map((options) => {
 							const juros = nRestante * options.interestMultiplier;
 
@@ -137,13 +155,13 @@ export default function RentSection() {
 							return (
 								<li
 									key={options.installments}
-									className="bg-neutral-100 px-4 py-2 flex flex-col"
+									className="text-neutral-200 bg-slate-800 rounded px-4 py-2 flex text-xl flex-col"
 								>
-									<p>
+									<p className="">
 										<b>
 											<i>{options.installments}x</i>
 										</b>{" "}
-										de <b>{BRL(parcela)}</b>
+										de <b className="text-yellow-300">{BRL(parcela)}</b>
 									</p>
 
 									{showDetails ? (
@@ -153,7 +171,7 @@ export default function RentSection() {
 											Total (<b>{BRL(total)}</b>)
 										</div>
 									) : (
-										<div>{BRL(restanteComJuros)}</div>
+										<div className="text-sm">{BRL(restanteComJuros)}</div>
 									)}
 								</li>
 							);
