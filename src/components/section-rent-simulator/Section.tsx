@@ -33,9 +33,9 @@ export default function RentSection() {
 	const [customDownpay, setCustomDownpay] = useState(MaskBRL(0));
 	const [tradein, setTradein] = useState(MaskBRL(0));
 
-	const [clientName, setClientName] = useState("");
+	/* const [clientName, setClientName] = useState("");
 	const [clientDocument, setClientDocument] = useState("");
-	const [modelName, setModelName] = useState("");
+	const [modelName, setModelName] = useState(""); */
 
 	// Input values parsing
 	const nPreco = UnmaskBRL(price);
@@ -259,7 +259,7 @@ export default function RentSection() {
 						necessário.
 					</p>
 
-					<Input
+					{/* <Input
 						className="w-auto"
 						containerClassName="mt-4"
 						title={`Modelo do aparelho (opcional)`}
@@ -281,7 +281,7 @@ export default function RentSection() {
 						title={`CPF do cliente (opcional)`}
 						value={clientDocument}
 						onChange={(e) => setClientDocument(e.target.value)}
-					/>
+					/> */}
 
 					<h1 className="mt-4 text-2xl font-bold">Sobre</h1>
 					<p className="text-xs">
