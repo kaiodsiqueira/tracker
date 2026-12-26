@@ -172,9 +172,9 @@ export default function RentSection() {
 											<b className="text-slate-900">{BRL(parcela)}</b>
 										</p>
 
-										<div className="flex items-center gap-1">
-											<Banknote className="h-6 text-slate-200" />
-											<Pix className="h-5 text-slate-200" />
+										<div className="flex items-center gap-px">
+											<Banknote className="h-[1.8vw] text-slate-300" />
+											<Pix className="h-[1.3vw] text-slate-300" />
 										</div>
 									</div>
 
