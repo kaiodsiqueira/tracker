@@ -1,5 +1,11 @@
 import html2canvas from "html2canvas-pro";
-import { Calculator, ImageDown, Info } from "lucide-react";
+import {
+	Banknote,
+	Calculator,
+	CreditCard,
+	ImageDown,
+	Info,
+} from "lucide-react";
 import { useRef, useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useDebounce, useValuesHistory } from "@/hooks";
@@ -7,6 +13,7 @@ import { MaskBRL, UnmaskBRL } from "@/lib/masks";
 import { BRL, downloadCanvasAsPNG } from "@/lib/utility";
 import Button from "../Button";
 import { Input } from "../Common";
+import { Pix } from "../Icons";
 import { Title } from "../StaticComponents";
 
 // Valores fixos para o cálculo de entrada e parcelas
@@ -32,10 +39,6 @@ export default function RentSection() {
 	const [price, setPrice] = useState(MaskBRL(0));
 	const [customDownpay, setCustomDownpay] = useState(MaskBRL(0));
 	const [tradein, setTradein] = useState(MaskBRL(0));
-
-	/* const [clientName, setClientName] = useState("");
-	const [clientDocument, setClientDocument] = useState("");
-	const [modelName, setModelName] = useState(""); */
 
 	// Input values parsing
 	const nPreco = UnmaskBRL(price);
@@ -99,12 +102,9 @@ export default function RentSection() {
 
 			<div className="mt-2 p-4 grid grid-cols-1 md:grid-cols-2 gap-6">
 				{/* SIMULATION SECTION DIV */}
-				<div
-					ref={boardRef}
-					className="h-fit border-t-4 border-yellow-300 p-4 text-slate-100 bg-slate-900"
-				>
+				<div ref={boardRef} className="h-fit bg-slate-200 p-4">
 					<div className="flex flex-wrap gap-4 items-center">
-						<h1 className="px-2 py-1 text-sm font-medium w-fit rounded-md bg-slate-100 text-slate-900 flex items-center gap-1">
+						<h1 className="px-2 py-1 text-sm font-medium w-fit rounded-md bg-slate-900 text-slate-100 flex items-center gap-1">
 							<Info size={12} /> Simulação na modalidade de aluguel
 						</h1>
 
@@ -114,11 +114,6 @@ export default function RentSection() {
 					</div>
 
 					<div className="flex flex-wrap gap-1 mt-4">
-						{/* <div className="flex flex-col gap-1 p-4 leading-none w-full rounded bg-slate-800 text-xl">
-              <h3 className="text-sm">Aparelho</h3>
-              <p className="font-bold text-yellow-300">{modelName}</p>
-            </div> */}
-
 						{showDetails ? (
 							useCustomPaydown ? (
 								<div>
@@ -136,11 +131,19 @@ export default function RentSection() {
 								</div>
 							)
 						) : (
-							<div className="flex flex-col gap-1 p-4 leading-none w-full rounded bg-slate-800 text-xl">
-								<h3 className="text-sm">Caução (entrada)</h3>
-								<p className="font-bold text-yellow-300">
-									{BRL(nEntradaIlustrativa)}
-								</p>
+							<div className="flex justify-between gap-1 p-4 leading-none w-full rounded bg-slate-50 text-xl">
+								<div className="flex flex-col gap-1">
+									<h3 className="text-sm">Caução (entrada)</h3>
+									<p className="font-bold text-slate-900">
+										{BRL(nEntradaIlustrativa)}
+									</p>
+								</div>
+
+								<div className="flex items-center gap-1">
+									<Banknote className="h-8 text-slate-900" />
+									<Pix className="h-5 text-slate-900" />
+									<CreditCard className="h-8 text-slate-900" />
+								</div>
 							</div>
 						)}
 					</div>
@@ -158,15 +161,22 @@ export default function RentSection() {
 							return (
 								<li
 									key={options.installments}
-									className="text-neutral-200 bg-slate-800 rounded px-4 py-2 flex text-xl flex-col"
+									className="text-slate-900 bg-slate-50 rounded px-4 py-2 flex text-xl flex-col"
 								>
-									<p className="flex gap-2 items-center">
-										<b className="text-slate-50">
-											<i>{options.installments}x</i>
-										</b>
-										<span className="text-xs text-slate-300">de</span>
-										<b className="text-yellow-300">{BRL(parcela)}</b>
-									</p>
+									<div className="flex justify-between">
+										<p className="flex gap-2 items-center">
+											<b className="">
+												<i>{options.installments}x</i>
+											</b>
+											<span className="text-xs text-slate-400">de</span>
+											<b className="text-slate-900">{BRL(parcela)}</b>
+										</p>
+
+										<div className="flex items-center gap-1">
+											<Banknote className="h-6 text-slate-200" />
+											<Pix className="h-5 text-slate-200" />
+										</div>
+									</div>
 
 									{
 										showDetails && (
@@ -258,30 +268,6 @@ export default function RentSection() {
 						este valor será abatido da entrada e irá gerar um valor de torna se
 						necessário.
 					</p>
-
-					{/* <Input
-						className="w-auto"
-						containerClassName="mt-4"
-						title={`Modelo do aparelho (opcional)`}
-						value={modelName}
-						onChange={(e) => setModelName(e.target.value)}
-					/>
-
-					<Input
-						className="w-auto"
-						containerClassName="mt-4"
-						title={`Nome do cliente (opcional)`}
-						value={clientName}
-						onChange={(e) => setClientName(e.target.value)}
-					/>
-
-					<Input
-						className="w-auto"
-						containerClassName="mt-4"
-						title={`CPF do cliente (opcional)`}
-						value={clientDocument}
-						onChange={(e) => setClientDocument(e.target.value)}
-					/> */}
 
 					<h1 className="mt-4 text-2xl font-bold">Sobre</h1>
 					<p className="text-xs">
