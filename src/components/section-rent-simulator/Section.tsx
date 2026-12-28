@@ -180,7 +180,7 @@ export default function RentSection() {
 
 									{
 										showDetails && (
-											<div>
+											<div className="text-[10px] mt-2">
 												Entrada (<b>{BRL(nEntradaEfetiva)}</b>) + Restante (
 												<b>{BRL(nRestante)}</b>) + Juros (<b>{BRL(juros)}</b>) =
 												Total (<b>{BRL(total)}</b>)
