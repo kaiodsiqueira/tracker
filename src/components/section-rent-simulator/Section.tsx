@@ -15,23 +15,12 @@ import Button from "../Button";
 import { Input } from "../Common";
 import { Pix } from "../Icons";
 import { Title } from "../StaticComponents";
-
-// Valores fixos para o cálculo de entrada e parcelas
-const DOWN_PAYMENT_PERCENT = 50;
-const FIXED_DOWN_PAYMENT = 0;
-
-const INSTALLMENTS = [
-	{ installments: 2, interestMultiplier: 1 },
-	{ installments: 3, interestMultiplier: 1 },
-	{ installments: 4, interestMultiplier: 1 },
-	{ installments: 5, interestMultiplier: 1 },
-	{ installments: 6, interestMultiplier: 1 },
-	{ installments: 7, interestMultiplier: 1.3 },
-	{ installments: 8, interestMultiplier: 1.3 },
-	{ installments: 10, interestMultiplier: 1.3 },
-	{ installments: 11, interestMultiplier: 1.5 },
-	{ installments: 12, interestMultiplier: 1.5 },
-];
+import {
+	calculate,
+	DOWN_PAYMENT_PERCENT,
+	FIXED_DOWN_PAYMENT,
+	INSTALLMENTS_TABLE,
+} from "./fees";
 
 export default function RentSection() {
 	const boardRef = useRef<HTMLDivElement>(null);
@@ -152,13 +141,14 @@ export default function RentSection() {
 
 					<h3 className="text-sm mt-4">Opções de parcelamento &bull; Mensal</h3>
 					<ul className="kerning-none grid grid-cols-1 sm:grid-cols-2 justify-between gap-1 mt-2">
-						{INSTALLMENTS.map((options) => {
-							const juros = nRestante * options.interestMultiplier;
+						{INSTALLMENTS_TABLE.map((options) => {
+							const { parcela, juros } = calculate(
+								nRestante,
+								options.installments,
+								options.interestMultiplier,
+							);
 
-							const restanteComJuros = nRestante + juros;
-							const parcela = restanteComJuros / options.installments;
-
-							const total = nEntradaEfetiva + restanteComJuros;
+							const total = nEntradaEfetiva + parcela * options.installments;
 
 							return (
 								<li
@@ -180,17 +170,13 @@ export default function RentSection() {
 										</div>
 									</div>
 
-									{
-										showDetails && (
-											<div className="text-[10px] mt-2">
-												Entrada (<b>{BRL(nEntradaEfetiva)}</b>) + Restante (
-												<b>{BRL(nRestante)}</b>) + Juros (<b>{BRL(juros)}</b>) =
-												Total (<b>{BRL(total)}</b>)
-											</div>
-										) /* : (
-										<div className="text-sm">{BRL(restanteComJuros)}</div>
-									) */
-									}
+									{showDetails && (
+										<div className="text-[10px] mt-2">
+											Entrada (<b>{BRL(nEntradaEfetiva)}</b>) + Restante (
+											<b>{BRL(nRestante)}</b>) + Juros (<b>{BRL(juros)}</b>) =
+											Total (<b>{BRL(total)}</b>)
+										</div>
+									)}
 								</li>
 							);
 						})}
