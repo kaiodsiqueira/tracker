@@ -18,17 +18,17 @@ import { Title } from "../StaticComponents";
 
 // Valores fixos para o cálculo de entrada e parcelas
 const DOWN_PAYMENT_PERCENT = 50;
-const FIXED_DOWN_PAYMENT = 150;
+const FIXED_DOWN_PAYMENT = 0;
 
 const INSTALLMENTS = [
 	{ installments: 2, interestMultiplier: 1 },
 	{ installments: 3, interestMultiplier: 1 },
 	{ installments: 4, interestMultiplier: 1 },
 	{ installments: 5, interestMultiplier: 1 },
-	{ installments: 6, interestMultiplier: 1.2 },
-	{ installments: 7, interestMultiplier: 1.2 },
-	{ installments: 8, interestMultiplier: 1.2 },
-	{ installments: 10, interestMultiplier: 1.2 },
+	{ installments: 6, interestMultiplier: 1 },
+	{ installments: 7, interestMultiplier: 1.3 },
+	{ installments: 8, interestMultiplier: 1.3 },
+	{ installments: 10, interestMultiplier: 1.3 },
 ];
 
 export default function RentSection() {
