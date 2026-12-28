@@ -175,8 +175,8 @@ export default function RentSection() {
 										</p>
 
 										<div className="flex items-center gap-px">
-											<Banknote className="h-[1.8vw] text-slate-300" />
-											<Pix className="h-[1.3vw] text-slate-300" />
+											<Banknote className="h-[18px] text-slate-300" />
+											<Pix className="h-[18px] text-slate-300" />
 										</div>
 									</div>
 
