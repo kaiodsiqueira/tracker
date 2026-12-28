@@ -29,6 +29,8 @@ const INSTALLMENTS = [
 	{ installments: 7, interestMultiplier: 1.3 },
 	{ installments: 8, interestMultiplier: 1.3 },
 	{ installments: 10, interestMultiplier: 1.3 },
+	{ installments: 11, interestMultiplier: 1.5 },
+	{ installments: 12, interestMultiplier: 1.5 },
 ];
 
 export default function RentSection() {
