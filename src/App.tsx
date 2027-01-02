@@ -12,7 +12,7 @@ function App() {
 	);
 
 	return (
-		<main className="bg-neutral-100 flex flex-col gap-4 px-1 sm:px-10 py-5">
+		<main className="bg-neutral-100 flex flex-col gap-4 sm:px-10">
 			{!hideManagementSections && <RemindersSection />}
 			<RentSection />
 			<CardSimulatorSection />

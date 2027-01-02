@@ -39,7 +39,7 @@ export default function PrintableAnnotationsSection() {
 	});
 
 	return (
-		<section className="border bg-neutral-50 border-black/20 shadow-lg rounded">
+		<section className="border bg-neutral-50 border-black/20 shadow-lg rounded hidden sm:block">
 			<header className="p-4 text-mauve-50 flex justify-between gap-2 bg-mauve-900">
 				<div className="flex gap-2 items-center">
 					<ReceiptText size={30} />

@@ -48,7 +48,7 @@ export default function RemindersSection() {
 	return (
 		<div
 			ref={containerRef}
-			className="p-4 bg-neutral-50 border border-black/20 shadow-lg rounded"
+			className="p-4 bg-neutral-50 border border-black/20 shadow-lg rounded hidden sm:block"
 		>
 			<div className="flex justify-between gap-2">
 				<div>

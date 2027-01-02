@@ -91,13 +91,12 @@ export default function SettingsSection() {
 				</div>
 			</div>
 
-			<div className="grid gap-8 grid-cols-2">
+			<div className="grid mt-6 gap-8 grid-cols-1 sm:grid-cols-2">
 				<div className="flex flex-col gap-2">
 					<Input
 						type="file"
 						accept=".wtb"
 						className="p-8"
-						containerClassName="mt-4"
 						title="Restaurar um backup (arraste o arquivo)"
 						onChange={async (e) => {
 							const file = e.target.files?.[0];
